@@ -6,12 +6,12 @@ This is a static, browser-only edition of Code → Video. It does not require th
 - Original Canvas animation templates (including 2D and 3D examples).
 - JavaScript composition editor and live preview.
 - Duration, FPS, aspect ratio, output resolution, and bitrate-quality controls.
-- MP4 export in the browser using WebCodecs (H.264) and mp4-muxer.
+- MP4 export in the browser using WebCodecs (H.264) and Mediabunny.
 - Project draft saved in localStorage.
 - Rendered videos stored in IndexedDB, with download and delete controls.
 
 ## Browser requirements
-Use a current Chromium-based browser (Chrome or Edge) with WebCodecs and an available H.264 encoder. The MP4 muxer library is loaded from esm.sh, so the first load requires an internet connection.
+Use a current Chromium-based browser (Chrome or Edge) with WebCodecs and an available H.264 encoder. Mediabunny is loaded from esm.sh, so the first load requires an internet connection.
 
 ## Deploy
 The workflow at `.github/workflows/deploy-pages.yml` deploys the `pages/` directory to GitHub Pages after changes are pushed to `main`.
