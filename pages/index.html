@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10131d">
+  <meta name="description" content="Code → Video: buat animasi Canvas dan ekspor MP4 langsung di browser.">
+  <title>Code → Video — Browser Edition</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./templates.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">▶</span><div><strong>Code → Video</strong><small>Browser Edition · tanpa backend</small></div></div>
+    <div class="top-actions"><span id="support-status" class="status">Memeriksa dukungan browser…</span><button id="save-project" class="button ghost">Simpan proyek</button></div>
+  </header>
+  <main>
+    <section class="intro">
+      <div><p class="eyebrow">GITHUB PAGES BUILD</p><h1>Ubah JavaScript menjadi video.</h1><p class="sub">Tulis kode Canvas, lihat preview, lalu ekspor MP4 langsung dari browser. Tidak perlu Node.js atau FFmpeg server.</p></div>
+      <div class="intro-note"><b>Privasi lokal</b><span>Komposisi dan hasil render tetap di perangkat Anda.</span></div>
+    </section>
+    <section class="workspace">
+      <div class="panel editor-panel">
+        <div class="panel-heading"><div><span class="eyebrow">EDITOR</span><h2>Komposisi</h2></div><select id="template-select" aria-label="Pilih template"></select></div>
+        <div class="field-row">
+          <label>Durasi (detik)<input id="duration" type="number" min="1" max="120" value="5"></label>
+          <label>FPS<select id="fps"><option>24</option><option selected>30</option><option>60</option></select></label>
+          <label>Rasio<select id="ratio"><option value="16:9" selected>16:9</option><option value="9:16">9:16</option><option value="1:1">1:1</option><option value="4:3">4:3</option></select></label>
+        </div>
+        <div class="field-row">
+          <label>Resolusi<select id="resolution"><option value="720">720p</option><option value="1080" selected>1080p</option><option value="480">480p</option></select></label>
+          <label>Kualitas<select id="quality"><option value="4">Standar</option><option value="8" selected>Tinggi</option><option value="12">Sangat tinggi</option></select></label>
+        </div>
+        <label class="code-label" for="code">JavaScript Canvas <span>ctx, W, H, t, D, P tersedia</span></label>
+        <textarea id="code" spellcheck="false" aria-label="Kode JavaScript"></textarea>
+        <div id="props" class="props"></div>
+        <div class="editor-actions"><button id="reset-code" class="button ghost">Reset template</button><button id="preview-toggle" class="button secondary">Jeda preview</button></div>
+      </div>
+      <div class="right-column">
+        <div class="panel preview-panel">
+          <div class="panel-heading"><div><span class="eyebrow">LIVE PREVIEW</span><h2>Pratinjau</h2></div><span id="preview-time" class="muted">0.00s</span></div>
+          <div class="canvas-wrap"><canvas id="preview" width="1280" height="720"></canvas></div>
+          <div id="error" class="error" role="status"></div>
+          <div class="render-controls"><button id="render" class="button primary">Render MP4</button><span id="render-hint" class="muted">MP4 · H.264 · diproses di perangkat</span></div>
+          <div id="progress-wrap" class="progress-wrap" hidden><div class="progress-track"><div id="progress" class="progress"></div></div><span id="progress-label">Menyiapkan…</span></div>
+        </div>
+        <div class="panel gallery-panel">
+          <div class="panel-heading"><div><span class="eyebrow">LOCAL LIBRARY</span><h2>Video saya</h2></div><button id="refresh-gallery" class="button ghost small">Refresh</button></div>
+          <div id="gallery" class="gallery-empty">Belum ada video. Hasil render akan tersimpan di browser ini.</div>
+        </div>
+      </div>
+    </section>
+    <footer><span>Code → Video Browser Edition</span><span>Butuh browser Chromium modern dengan WebCodecs H.264.</span></footer>
+  </main>
+  <script type="module">
+    const status = document.getElementById('support-status');
+    if ('VideoEncoder' in window && 'VideoFrame' in window) {
+      status.textContent = 'WebCodecs tersedia'; status.classList.add('ok');
+    } else {
+      status.textContent = 'WebCodecs tidak tersedia'; status.classList.add('bad');
+    }
+  </script>
+</body>
+</html>
