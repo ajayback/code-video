@@ -81,6 +81,7 @@ function loadProject() {
     if (!saved) return false;
     codeEl.value = saved.code || ""; selected = saved.selected || selected; props = saved.props || {};
     for (const key of ["duration","fps","ratio","resolution","quality"]) if (saved[key]) $(key).value = saved[key];
+    if (select) select.value = selected;
     readProps(); return true;
   } catch { return false; }
 }
@@ -129,7 +130,7 @@ async function renderMp4() {
   if (!("VideoEncoder" in window) || !("VideoFrame" in window)) {alert("Browser ini belum mendukung WebCodecs. Gunakan Chrome atau Edge versi terbaru.");return;}
   renderBusy=true; $("render").disabled=true; $("progress-wrap").hidden=false; $("error").textContent="";
   const {w,h}=dimensions(), fps=Number($("fps").value), duration=Math.max(1,Number($("duration").value)||5), total=Math.ceil(fps*duration);
-  const quality=Number($("quality").value), bitrate=Math.round(w*h*fps*quality*0.07);
+  const quality=Number($("quality").value), bitrate=Math.round(w*h*fps*quality*0.015);
   const target=new BufferTarget();
   let output;
   try {
