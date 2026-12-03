@@ -1,4 +1,4 @@
-import { Muxer, ArrayBufferTarget } from "https://esm.sh/mp4-muxer@5.2.2";
+import { Output, Mp4OutputFormat, BufferTarget, CanvasSource, Quality } from "https://esm.sh/mediabunny";
 
 const $ = (id) => document.getElementById(id);
 const canvas = $("preview");
@@ -130,25 +130,25 @@ async function renderMp4() {
   renderBusy=true; $("render").disabled=true; $("progress-wrap").hidden=false; $("error").textContent="";
   const {w,h}=dimensions(), fps=Number($("fps").value), duration=Math.max(1,Number($("duration").value)||5), total=Math.ceil(fps*duration);
   const quality=Number($("quality").value), bitrate=Math.round(w*h*fps*quality*0.07);
-  const target=new ArrayBufferTarget();
-  let encoder;
+  const target=new BufferTarget();
+  let output;
   try {
-    encoder=new VideoEncoder({output:(chunk,meta)=>muxer.addVideoChunk(chunk,meta),error:e=>{throw e;}});
-    const muxer=new Muxer({target,video:{codec:"avc",width:w,height:h,frameRate:fps},fastStart:"in-memory"});
-    encoder.configure({codec:"avc1.42001f",width:w,height:h,bitrate,framerate:fps,latencyMode:"quality",avc:{format:"avc"}});
+    output=new Output({format:new Mp4OutputFormat({fastStart:"in-memory"}),target});
     const exportCanvas=document.createElement("canvas");exportCanvas.width=w;exportCanvas.height=h;
     const exportCtx=exportCanvas.getContext("2d",{alpha:false});
+    const videoSource=new CanvasSource(exportCanvas,{codec:"avc",quality:new Quality({bitrate})});
+    output.addVideoTrack(videoSource,{frameRate:fps});
+    await output.start();
     const fn=new Function("ctx","W","H","t","D","P",codeEl.value);
     const renderProps={...props};
     for(let i=0;i<total;i++){
       const t=i/fps;
       fn(exportCtx,w,h,t,duration,renderProps);
-      const frame=new VideoFrame(exportCanvas,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});
-      encoder.encode(frame,{keyFrame:i===0 || i%Math.max(1,fps*2)===0});frame.close();
-      if(i%4===0){$("progress").style.width=((i+1)/total*100).toFixed(1)+"%";$("progress-label").textContent="Merender "+(i+1)+" / "+total+" frame";await new Promise(r=>setTimeout(r,0));}
-      if(encoder.encodeQueueSize>12) await new Promise(r=>setTimeout(r,20));
+      await videoSource.add(t,1/fps,{keyFrame:i===0 || i%Math.max(1,fps*2)===0});
+      if(i%4===0){$("progress").style.width=((i+1)/total*100).toFixed(1)+"%";$("progress-label").textContent="Merender "+(i+1)+" / "+total+" frame";}
     }
-    await encoder.flush();encoder.close();muxer.finalize();
+    videoSource.close();
+    await output.finalize();
     const blob=new Blob([target.buffer],{type:"video/mp4"});
     if(blob.size<1000) throw new Error("File hasil terlalu kecil; encoding mungkin gagal.");
     const name="code-video-"+new Date().toISOString().replace(/[:.]/g,"-")+".mp4";
@@ -156,7 +156,7 @@ async function renderMp4() {
     downloadBlob(blob,name);$("progress").style.width="100%";$("progress-label").textContent="Selesai · "+(blob.size/1048576).toFixed(1)+" MB";
     await refreshGallery();
   } catch(err) {
-    try{if(encoder&&encoder.state!=="closed")encoder.close();}catch{}
+    try{if(output && output.state!=="finalized" && output.state!=="canceled") await output.cancel();}catch{}
     $("error").textContent="Render gagal: "+(err?.message||String(err));
     $("progress-label").textContent="Render gagal";
   } finally {renderBusy=false;$("render").disabled=false;}
